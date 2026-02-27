@@ -1,53 +1,57 @@
-# Weather Data ETL Pipeline using Azure SQL
+# 🌦 Weather ETL Cloud Pipeline (AWS)
 
-This project demonstrates an end-to-end ETL pipeline built using Python and Azure SQL Database.
+This project implements an end-to-end ETL pipeline that extracts weather data, transforms it, and loads it into an AWS RDS PostgreSQL database.
 
-## Project Overview
+## 🚀 Features
 
-This pipeline performs:
+- Extraction : Fetches live weather data for Kochi from Open-Meteo API.
+- Transformation : Cleans and structures the weather data using Pandas.
+- Loading : Inserts the cleaned data into an AWS RDS PostgreSQL database.
+- Secure Credentials : All sensitive information (like passwords, endpoints) are kept in environment variables for security.
 
-Extract  
-Fetches live weather data from Open-Meteo API (Kochi location)
+## 🛠 Tech Stack
 
-Transform  
-Cleans and converts JSON data into structured CSV format using pandas
+- Python (3.x)
+- Pandas
+- SQLAlchemy
+- AWS RDS (PostgreSQL)
+- Azure SQL Database
+- Environment Variables for Credentials
+- Logging with Python’s logging module
 
-Load  
-Loads cleaned data into Azure SQL Database using SQLAlchemy and PyODBC
+## ▶️ How to Run
 
-## Tech Stack
+1. Set environment variables for secure credentials:
+   - `AWS_RDS_ENDPOINT`: The endpoint of your AWS RDS instance.
+   - `AWS_RDS_DATABASE`: Your RDS database name.
+   - `AWS_RDS_USERNAME`: Your master username for RDS.
+   - `AWS_RDS_PASSWORD`: Your master password for RDS.
 
-Python  
-Pandas  
-Azure SQL Database  
-SQLAlchemy  
-PyODBC  
-REST API  
-Logging  
+   - `AZURE_SQL_SERVER` : your-server-name
+   - `AZURE_SQL_DATABASE` : your-database-name
+   - `AZURE_SQL_USERNAME` : your-username
+   - `AZURE_SQL_PASSWORD` : your-password
 
-## Project Structure
 
-Weather_ETL/
-│
-├── scripts/
-│ ├── extract_weather.py
-│ ├── transform_weather.py
-│ └── load_weather.py
-│
-├── data/
-│ ├── raw/
-│ └── cleaned/
-│
-├── logs/
-│
-└── README.md
 
-## Features
+   Ensure these are set in your environment before running.
 
-Secure credential handling using environment variables  
-Logging implemented for monitoring  
-Cloud database integration  
+2. Run the ETL process by specifying the target database:
+   - For AWS:
+     ```bash
+     python load_weather.py aws
+     ```
+   - (Optional) For Azure:
+     ```bash
+     python load_weather.py azure
+     ```
 
-## Author
+## 🔐 Security
+
+Credentials (such as usernames, passwords, and endpoints) are managed securely via environment variables. No sensitive information is stored in the code or repository.
+
+---
+
+## 👩‍💻 Author
 
 Kavya K
