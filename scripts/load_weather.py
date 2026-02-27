@@ -1,65 +1,81 @@
 """
-Load Weather Data into Azure SQL Database (ETL Step 3)
-
-This script reads the cleaned CSV file generated during the Transform step
-and inserts it into an Azure SQL Database table named 'weather_data'.
+Load Weather Data into Cloud Database (Azure SQL or AWS RDS)
 
 Author: Kavya K
-Date: 24-Nov-2025
 """
-
 
 import pandas as pd
 import os
 import logging
+import sys
 from sqlalchemy import create_engine
-from urllib.parse import quote_plus  
+from urllib.parse import quote_plus
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-def load_weather():
-    logging.info("Starting data load into Azure SQL")
 
-    # Path to cleaned CSV
+def load_weather(target):
+
+    logging.info(f"Starting data load into {target.upper()}")
+
     cleaned_file = "../data/cleaned/weather_cleaned.csv"
 
-    # Validation 1: Check CSV exists
     if not os.path.exists(cleaned_file):
-        logging.error("Cleaned CSV not found. Run transform step first.")
+        logging.error("Cleaned CSV not found.")
         return
 
-    try:
-        # Read cleaned data
-        df = pd.read_csv(cleaned_file)
-        logging.info(f"Read {len(df)} rows from cleaned CSV")
+    df = pd.read_csv(cleaned_file)
+    logging.info(f"Read {len(df)} rows")
 
-        # Azure SQL connection details
-        server = "kavya-weather-sql.database.windows.net"
-        database = "weatherdb"
+    # AZURE CONNECTION
+    
+    if target.lower() == "azure":
+
+        server = os.getenv("AZURE_SQL_SERVER")
+        database = os.getenv("AZURE_SQL_DATABASE")
         username = os.getenv("AZURE_SQL_USERNAME")
         password = os.getenv("AZURE_SQL_PASSWORD")
-        password_encoded = quote_plus(password)
 
+        password_encoded = quote_plus(password)
 
         connection_string = (
             f"mssql+pyodbc://{username}:{password_encoded}@{server}:1433/"
             f"{database}?driver=ODBC+Driver+18+for+SQL+Server"
         )
 
-        # Create engine
-        engine = create_engine(connection_string)
+    
+    # AWS CONNECTION
+    
+    elif target.lower() == "aws":
 
-        # Load data
-        df.to_sql("weather_data", engine, if_exists="replace", index=False)
+        endpoint = os.getenv("AWS_DB_HOST")
+        database = os.getenv("AWS_DB_NAME")
+        username = os.getenv("AWS_DB_USER")
+        password = os.getenv("AWS_DB_PASSWORD") 
 
-        logging.info("Weather data successfully loaded into Azure SQL")
+        password_encoded = quote_plus(password)
 
-    except Exception as e:
-        logging.error(f"Failed to load data into Azure SQL: {e}")
+        connection_string = (
+            f"postgresql://{username}:{password_encoded}@{endpoint}:5432/{database}"
+        )
+
+    else:
+        logging.error("Invalid target. Use 'azure' or 'aws'")
+        return
+
+    engine = create_engine(connection_string)
+
+    df.to_sql("weather_data", engine, if_exists="replace", index=False)
+
+    logging.info("Data loaded successfully")
+
 
 if __name__ == "__main__":
-    load_weather()
+
+    if len(sys.argv) != 2:
+        print("Usage: python load_weather.py azure|aws")
+    else:
+        load_weather(sys.argv[1])
